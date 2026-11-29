@@ -6,7 +6,7 @@ This project keeps `python app.py` for local use and also provides Vercel's file
 - `POST /api/plan` → `api/plan.py`
 - `/` → static `web/index.html`, routed by `vercel.json`
 
-The serverless handlers call the same validation, planning algorithms and sample dataset as the local server. Python 3.13 is selected in `.python-version`. The API uses the Python standard library, so no third-party packages or `requirements.txt` are needed.
+Each API file exposes a `handler` subclass of `BaseHTTPRequestHandler` for Vercel's file-based function detection. The serverless handlers call the same validation, planning algorithms and sample dataset as the local server. Python 3.13 is selected in `.python-version`. The API uses the Python standard library, so no third-party packages or `requirements.txt` are needed.
 
 ## Deploy using GitHub and the Vercel dashboard
 

@@ -26,26 +26,34 @@ def plan_request(body: bytes) -> tuple[int, dict[str, Any]]:
         return 400, {"error": str(error)}
 
 
+def send_json_response(handler: BaseHTTPRequestHandler, status: int, data: Any) -> None:
+    body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+    handler.send_response(status)
+    handler.send_header("Content-Type", "application/json; charset=utf-8")
+    handler.send_header("Content-Length", str(len(body)))
+    handler.send_header("Cache-Control", "no-store")
+    handler.end_headers()
+    handler.wfile.write(body)
+
+
+def send_method_not_allowed(handler: BaseHTTPRequestHandler, allowed: str) -> None:
+    body = json.dumps({"error": "Method not allowed."}).encode("utf-8")
+    handler.send_response(405)
+    handler.send_header("Allow", allowed)
+    handler.send_header("Content-Type", "application/json; charset=utf-8")
+    handler.send_header("Content-Length", str(len(body)))
+    handler.end_headers()
+    handler.wfile.write(body)
+
+
 class JsonFunctionHandler(BaseHTTPRequestHandler):
     """Shared JSON response handling for Vercel's file-based Python Functions."""
 
     def _send_json(self, status: int, data: Any) -> None:
-        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(body)
+        send_json_response(self, status, data)
 
     def _send_method_not_allowed(self, allowed: str) -> None:
-        body = json.dumps({"error": "Method not allowed."}).encode("utf-8")
-        self.send_response(405)
-        self.send_header("Allow", allowed)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+        send_method_not_allowed(self, allowed)
 
 
 class SampleFunctionHandler(JsonFunctionHandler):
