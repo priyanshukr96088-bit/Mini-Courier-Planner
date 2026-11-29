@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Design and Analysis of Algorithms capstone report: Mini Courier Planner.">
+  <title>Mini Courier Planner | ETCCDA302 Capstone Report</title>
+  <style>
+    :root{--ink:#1d2c32;--muted:#62727a;--navy:#11242e;--teal:#167a72;--mint:#def2e9;--line:#dce5e2;--paper:#fff;--ground:#edf2f0;--gold:#dcad57}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.72 "Segoe UI",Arial,sans-serif}
+    .toolbar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:11px 22px;background:#fff;border-bottom:1px solid var(--line);font-size:13px}
+    .toolbar strong{color:var(--teal)} .toolbar button{border:0;border-radius:8px;background:var(--teal);color:white;padding:9px 14px;font-weight:700;cursor:pointer}
+    .layout{display:grid;grid-template-columns:230px minmax(0,900px);gap:22px;justify-content:center;align-items:start;padding:24px}
+    nav{position:sticky;top:72px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px;font-size:12px}
+    nav b{display:block;margin-bottom:8px;color:var(--teal)} nav a{display:block;padding:5px 3px;color:var(--muted);text-decoration:none} nav a:hover{color:var(--teal)}
+    article{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px #19332a10;overflow:hidden}
+    .cover{min-height:900px;padding:64px 65px;background:linear-gradient(145deg,#11242e 0%,#183943 100%);color:white;display:flex;flex-direction:column;justify-content:center}
+    .cover h1{font-size:22px;line-height:1.35;color:white;border:0;margin:0 0 4px;letter-spacing:-.3px}
+    .cover h2{font-size:15px;color:#b9daca;margin:0 0 44px}
+    .cover h3{font-size:34px;line-height:1.16;letter-spacing:-1px;color:white;margin:0 0 9px}
+    .cover h4{font-size:16px;font-weight:400;color:#c5d5d4;margin:0 0 30px}
+    .cover p{margin:7px 0;color:#e3ece8;font-size:13px}
+    .cover p strong{color:white} .cover table{margin:25px 0;background:#ffffff0b} .cover th{color:#a7d7c2!important}
+    .cover th,.cover td{border-color:#ffffff30!important;color:#fff;padding:9px!important}
+    .cover hr{width:100%;margin:24px 0;border:0;border-top:1px solid #ffffff36}
+    .report-body{padding:38px 56px 55px}
+    .report-body h1{font-size:26px} .report-body h2{font-size:22px;margin-top:35px}
+    .report-body h3{font-size:17px;margin-top:24px;color:var(--teal)}
+    .report-body h4{font-size:15px}
+    .report-body h1,.report-body h2,.report-body h3,.report-body h4{line-height:1.35;color:var(--navy)}
+    p{margin:9px 0 14px} li{margin:5px 0} ul,ol{padding-left:25px}
+    a{color:var(--teal);overflow-wrap:anywhere} code{padding:2px 5px;border-radius:4px;background:var(--mint);font-size:.9em}
+    pre{overflow:auto;padding:16px;border-radius:9px;background:#f1f5f4;border:1px solid var(--line);font-size:12px;line-height:1.5}
+    blockquote{margin:18px 0;padding:13px 17px;border-left:4px solid var(--teal);background:var(--mint)}
+    hr{margin:26px 0;border:0;border-top:1px solid var(--line)}
+    .table-wrap{overflow-x:auto;margin:15px 0 22px}
+    table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.5}
+    th,td{padding:10px 12px;border:1px solid var(--line);text-align:left;vertical-align:top}
+    th{background:var(--navy);color:white;font-weight:700} tbody tr:nth-child(even){background:#f4f8f6}
+    @media(max-width:850px){.layout{display:block;padding:12px}nav{display:none}.cover{min-height:760px;padding:36px 26px}.cover h3{font-size:29px}.report-body{padding:28px 23px}.toolbar{padding:9px 12px}}
+    @page{size:A4;margin:16mm}
+    @media print{body{background:white;font-size:10pt}.toolbar,nav{display:none!important}.layout{display:block;padding:0}article{border:0;border-radius:0;box-shadow:none}.cover{min-height:260mm;page-break-after:always;break-after:page;padding:22mm 18mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.report-body{padding:0}h2,h3{break-after:avoid}table,blockquote{break-inside:avoid}a{color:inherit;text-decoration:none}}
+  </style>
+</head>
+<body>
+  <div class="toolbar"><span><strong>ETCCDA302</strong> &nbsp;|&nbsp; Mini Courier Planner capstone report</span><button type="button" onclick="window.print()">Print / Save as PDF</button></div>
+  <div class="layout"><nav id="contents"><b>REPORT CONTENTS</b></nav>
+    <article><section class="cover"><h1>Design &amp; Analysis of Algorithms (ETCCDA302)</h1>
+<h2>Capstone Assignment</h2>
+<h3>Mini Courier Planner</h3>
+<h4>Integrated Parcel Prioritization, Knapsack Packing and Route Optimization</h4>
+<p><strong>K.R. Mangalam University, Gurugram, Haryana</strong><br> <strong>Programme:</strong> B.Tech Computer Science &amp; Engineering (B.Tech CSE &amp; Specializations)<br> <strong>Faculty In-Charge:</strong> Dr. Shweta Agarwal<br> <strong>Assessment Type:</strong> Coding-based Capstone (100 Marks scaled down to 10 marks)<br> <strong>Mapped Course Outcomes:</strong> CO1, CO2, CO3, CO4<br> <strong>Bloom's Level:</strong> L5 (Create / Evaluate)<br> <strong>Submission Mode:</strong> Zosima Platform / File Upload / GitHub Repository Link</p>
+<p><strong>Project repository:</strong> <code>Mini_Courier-Planner</code><br> <strong>Implementation:</strong> Python 3.13, standard-library HTTP server, HTML/CSS/JavaScript<br> <strong>Report prepared:</strong> 29 November 2026</p></section><main class="report-body" id="report"><h2>Abstract</h2>
+<p>This project develops ParcelPilot, a local courier-planning prototype that combines several Design and Analysis of Algorithms techniques in one working application. Given a set of parcels, a vehicle weight limit and a road network, the system sorts parcels by delivery deadline, uses 0/1 dynamic programming to choose a high-value load, finds shortest paths with Dijkstra's algorithm, and improves a closed delivery tour using nearest-neighbor construction followed by 2-opt local search.</p>
+<p>The browser dashboard lets a user edit the sample parcel queue and vehicle capacity, calculate a plan, inspect the chosen and deferred parcels, visualize the road network, review every route leg, and compare algorithm runtimes. The included illustrative sample selects 6 of 9 parcels, loads 17.5 kg worth 490 points into an 18 kg vehicle, and produces a 28 km return route. In this example, 2-opt reduces the initial 31 km nearest-neighbor tour by 3 km.</p>
+<p>The application uses only Python's standard library at runtime. Twelve automated tests cover sorting, optimal packing and tie-breaking, shortest-path reconstruction, route improvement, disconnected destinations, input validation and benchmark metadata. The road distances and parcels are demonstrative test data, not live maps or operational delivery records.</p>
+<p><strong>Keywords:</strong> merge sort, dynamic programming, 0/1 knapsack, graph, Dijkstra, travelling salesperson problem, nearest neighbor, 2-opt, benchmarking.</p>
+<h2>1. Introduction</h2>
+<p>Courier dispatch involves linked decisions: which parcels fit in the vehicle, which deliveries should be considered first, how to travel between delivery points, and how an algorithm behaves as the input grows. This capstone brings those questions together in a browser-based simulation backed by a Python application.</p>
+<p>The main design goal is to make the decisions observable. The dashboard shows parcel attributes and selection decisions, displays the recommended closed route and its road paths, and reports measured runtimes. The algorithms are implemented in a small Python package so they can be independently tested without the browser.</p>
+<h3>1.1 Problem statement</h3>
+<p>Given:</p>
+<ul>
+<li>a list of parcels with destination, weight, value, delivery deadline and priority;</li>
+<li>a maximum vehicle capacity;</li>
+<li>one starting depot; and</li>
+<li>an undirected, weighted road graph;</li>
+</ul>
+<p>produce a prioritized parcel list, select parcels within the weight capacity, find shortest road paths, construct a delivery tour that returns to the depot, and report component runtimes.</p>
+<h3>1.2 Project objectives</h3>
+<ol>
+<li>Apply comparison sorting to order parcels by deadline and urgency.</li>
+<li>Apply 0/1 knapsack dynamic programming to select a feasible high-value load.</li>
+<li>Model locations and roads as a weighted graph and apply Dijkstra's algorithm.</li>
+<li>Construct and improve a closed delivery tour with nearest neighbor and 2-opt.</li>
+<li>Compare algorithm runtimes on reproducible, increasing input sizes.</li>
+<li>Deliver an interactive local UI, validated HTTP API and focused automated tests.</li>
+</ol>
+<h2>2. Scope and assumptions</h2>
+<ul>
+<li>Parcel weights and vehicle capacity are represented in increments of 0.1 kg.</li>
+<li>Parcel value is a whole-number score used by the packing objective; it is not a currency amount.</li>
+<li>Priorities range from 1 (flexible) to 5 (critical).</li>
+<li>Roads are two-way and road distances are illustrative kilometres.</li>
+<li>A selected parcel requires the route to visit its destination. Multiple selected parcels at one destination require only one stop.</li>
+<li>The tour starts at the selected depot and returns to it.</li>
+<li>If any required delivery location is disconnected from the other required route locations, the planner reports an error instead of returning an incomplete route.</li>
+<li>Delivery deadlines influence sorting and break ties between equal-value packing solutions. The application does not calculate arrival times or guarantee that deadlines can be met.</li>
+<li>Nearest neighbor and 2-opt are heuristics. The resulting tour is not guaranteed to be the globally optimal travelling-salesperson tour.</li>
+<li>Sample parcel and road data are fictional examples intended for algorithm demonstrations.</li>
+</ul>
+<h2>3. System design</h2>
+<h3>3.1 Architecture</h3>
+<pre><code>┌──────────────────────┐       GET /api/sample
+│ Browser dashboard    │ ───────────────────────────┐
+│ HTML / CSS / JS      │                            ▼
+│ Edit and view plan   │       POST /api/plan   ┌──────────────────────┐
+└──────────────────────┘ ─────────────────────► │ Python local HTTP    │
+          ▲                                      │ server and validation│
+          │ JSON plan response                   └──────────┬───────────┘
+          └─────────────────────────────────────────────────┤
+                                                            ▼
+                                     ┌─────────────────────────────────────┐
+                                     │ Merge sort → knapsack DP → Dijkstra │
+                                     │ → nearest neighbor → 2-opt → timing │
+                                     └─────────────────────────────────────┘</code></pre>
+<p>The browser sends JSON requests to a <code>ThreadingHTTPServer</code> bound to <code>127.0.0.1:8000</code>. The server validates the submitted locations, roads, capacity and parcel fields, then invokes the planning pipeline. The result is returned as JSON and rendered as metrics, a route diagram, a parcel-decision table and benchmark bars.</p>
+<p>The server provides <code>GET /</code>, <code>GET /api/sample</code>, and <code>POST /api/plan</code>. There is no separate database: changes made to the parcel queue are held in the browser page and sent with each plan request.</p>
+<h3>3.2 Source-code map</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>File</th>
+<th>Responsibility</th>
+</tr></thead><tbody>
+<tr>
+<td style="text-align:left"><code>app.py</code></td>
+<td style="text-align:left">Starts the local application server.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>courier_planner/data.py</code></td>
+<td style="text-align:left">Supplies the sample depot, parcels, road connections and capacity.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>courier_planner/server.py</code></td>
+<td style="text-align:left">Serves the browser app and JSON endpoints; validates request data.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>courier_planner/algorithms.py</code></td>
+<td style="text-align:left">Implements sorting, packing, graph paths, route planning and benchmarks.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>web/index.html</code></td>
+<td style="text-align:left">Provides the responsive dashboard and browser-side controls/rendering.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>tests/test_algorithms.py</code></td>
+<td style="text-align:left">Exercises algorithm behaviour and API input validation.</td>
+</tr>
+</tbody></table></div>
+<h2>4. Algorithms and analysis</h2>
+<h3>4.1 Parcel prioritization: stable merge sort</h3>
+<p><strong>Location:</strong> <code>courier_planner/algorithms.py</code> — <code>merge_sort()</code> and <code>sort_parcels()</code>.</p>
+<p>The key used to order each parcel is:</p>
+<ol>
+<li>earliest deadline first;</li>
+<li>highest priority first when deadlines are equal; and</li>
+<li>parcel ID as a deterministic final tie-break.</li>
+</ol>
+<p>For \(n\) parcels, merge sort takes \(O(n \log n)\) time. Its explicit implementation makes the divide-and-conquer comparison-sort requirement visible; the performance section compares it with Python's built-in Timsort using the same ordering key.</p>
+<p><strong>Example:</strong> For deadlines 08:00 and 09:00, the 08:00 parcel appears first. For two 09:00 parcels, priority 5 appears before priority 2.</p>
+<h3>4.2 Vehicle packing: 0/1 knapsack dynamic programming</h3>
+<p><strong>Location:</strong> <code>courier_planner/algorithms.py</code> — <code>optimize_packing()</code>.</p>
+<p>The vehicle-loading problem is modelled as 0/1 knapsack. Each parcel can be selected at most once. Weight is converted into integral 0.1 kg units so that the dynamic-programming capacity is an integer.</p>
+<p>For \(n\) parcels and capacity \(C\) in 0.1 kg units, this implementation runs in \(O(nC)\) time and uses \(O(nC)\) storage for its score and reconstruction tables.</p>
+<p>Solutions are compared lexicographically:</p>
+<ol>
+<li>maximize total parcel value;</li>
+<li>if value ties, prefer the solution with the larger sum of deadline-urgency scores (<code>1440 - deadline_minutes</code>);</li>
+<li>if still tied, maximize the sum of priority values; and</li>
+<li>if still tied, prefer the lighter total load.</li>
+</ol>
+<p><strong>Important interpretation:</strong> deadline urgency is a <em>tie-break</em> only. It never replaces a higher-value feasible solution and is not a promise that a selected parcel will arrive before its deadline.</p>
+<h3>4.3 Road network and shortest paths: Dijkstra</h3>
+<p><strong>Location:</strong> <code>courier_planner/algorithms.py</code> — <code>build_graph()</code> and <code>dijkstra()</code>.</p>
+<p>Locations are graph vertices. Each road is stored as a weighted edge in both directions. Dijkstra's algorithm uses a binary heap to repeatedly expand the currently nearest unvisited location and records predecessor links so each shortest path can be reconstructed.</p>
+<p>With a binary heap, its typical time complexity is \(O((V+E)\log V)\) for \(V\) vertices and \(E\) edges. Dijkstra requires non-negative edge weights; the HTTP validator only accepts positive road distances.</p>
+<h3>4.4 Multi-stop route: nearest neighbor + 2-opt</h3>
+<p><strong>Location:</strong> <code>courier_planner/algorithms.py</code> — <code>plan_route()</code>.</p>
+<ol>
+<li>Run Dijkstra from each required delivery location and the depot to obtain distances between stops.</li>
+<li>Starting at the depot, repeatedly visit the nearest unvisited delivery destination. This constructs an initial closed tour.</li>
+<li>Evaluate pairs of tour edges. When reconnecting those edges in the opposite order reduces the route distance, reverse the intervening stop segment.</li>
+<li>Repeat improvements until no tested 2-opt swap shortens the tour.</li>
+<li>Expand each tour leg into its underlying shortest-road path and report total distance, initial distance and distance saved.</li>
+</ol>
+<p>If \(k\) is the number of delivery stops, one full 2-opt neighbourhood scan checks \(O(k^2)\) edge pairs. The search can perform multiple improving scans; because this is a heuristic local search, it offers no guarantee of finding a globally optimal TSP solution.</p>
+<h3>4.5 Runtime measurements</h3>
+<p><strong>Location:</strong> <code>courier_planner/algorithms.py</code> — <code>_median_runtime_ms()</code> and <code>benchmark_algorithms()</code>.</p>
+<p>Each algorithm is warmed up once, then timed seven times with <code>perf_counter_ns</code>. The report uses the median of those seven measurements. Deterministic pseudo-random data are generated from a fixed seed; benchmark input sizes are 30, 100 and 300 items/nodes.</p>
+<p>Sorting compares the implemented merge sort with Python's Timsort. Knapsack measures increasing parcel counts and capacity. Dijkstra runs on a generated sparse graph. These are small teaching benchmarks: their runtimes describe one local execution environment and should not be treated as universal performance guarantees.</p>
+<h2>5. Sample run and results</h2>
+<p>The sample data contain 8 locations, 14 two-way roads, 9 parcels and an 18 kg vehicle capacity.</p>
+<h3>5.1 Packing result</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Measure</th>
+<th>Sample result</th>
+</tr></thead><tbody>
+<tr>
+<td style="text-align:left">Parcels available</td>
+<td style="text-align:left">9</td>
+</tr>
+<tr>
+<td style="text-align:left">Parcels loaded</td>
+<td style="text-align:left">6</td>
+</tr>
+<tr>
+<td style="text-align:left">Parcels deferred</td>
+<td style="text-align:left">3</td>
+</tr>
+<tr>
+<td style="text-align:left">Vehicle capacity</td>
+<td style="text-align:left">18.0 kg</td>
+</tr>
+<tr>
+<td style="text-align:left">Selected load</td>
+<td style="text-align:left">17.5 kg</td>
+</tr>
+<tr>
+<td style="text-align:left">Remaining capacity</td>
+<td style="text-align:left">0.5 kg</td>
+</tr>
+<tr>
+<td style="text-align:left">Total selected parcel value</td>
+<td style="text-align:left">490 points</td>
+</tr>
+</tbody></table></div>
+<p>Selected parcels: P-104 Legal documents, P-101 Medical supplies, P-102 Laptop order, P-106 Camera equipment, P-107 Book bundle and P-109 Gift parcel.</p>
+<p>Deferred parcels: P-103 Fresh produce, P-105 Home appliance and P-108 Urgent spare part. The selection maximizes total value under the sample capacity; deadlines and priority break ties between otherwise equal-value solutions.</p>
+<h3>5.2 Delivery route</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Leg</th>
+<th>Delivery segment</th>
+<th>Shortest road path</th>
+<th>Distance</th>
+</tr></thead><tbody>
+<tr>
+<td style="text-align:left">1</td>
+<td style="text-align:left">Depot → Old Town</td>
+<td style="text-align:left">Depot → Old Town</td>
+<td style="text-align:left">4 km</td>
+</tr>
+<tr>
+<td style="text-align:left">2</td>
+<td style="text-align:left">Old Town → Hillview</td>
+<td style="text-align:left">Old Town → Riverside → Hillview</td>
+<td style="text-align:left">9 km</td>
+</tr>
+<tr>
+<td style="text-align:left">3</td>
+<td style="text-align:left">Hillview → Tech Park</td>
+<td style="text-align:left">Hillview → Tech Park</td>
+<td style="text-align:left">5 km</td>
+</tr>
+<tr>
+<td style="text-align:left">4</td>
+<td style="text-align:left">Tech Park → University</td>
+<td style="text-align:left">Tech Park → University</td>
+<td style="text-align:left">3 km</td>
+</tr>
+<tr>
+<td style="text-align:left">5</td>
+<td style="text-align:left">University → Depot</td>
+<td style="text-align:left">University → Depot</td>
+<td style="text-align:left">7 km</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Total</strong></td>
+<td style="text-align:left"><strong>Closed round trip</strong></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>28 km</strong></td>
+</tr>
+</tbody></table></div>
+<p>The initial nearest-neighbor tour was 31 km. The improved tour is 28 km, saving 3 km (approximately 9.7% of the initial distance).</p>
+<h3>5.3 Benchmark observations</h3>
+<p>The following measurements were captured from the project's seven-run median benchmark in the local Python 3.13 environment. Values are milliseconds and vary with the machine and system load.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Input size</th>
+<th>Merge sort</th>
+<th>Python Timsort</th>
+<th>Knapsack DP</th>
+<th>Dijkstra</th>
+</tr></thead><tbody>
+<tr>
+<td style="text-align:left">30 items / nodes</td>
+<td style="text-align:left">0.147</td>
+<td style="text-align:left">0.019</td>
+<td style="text-align:left">1.463</td>
+<td style="text-align:left">0.066</td>
+</tr>
+<tr>
+<td style="text-align:left">100 items / nodes</td>
+<td style="text-align:left">0.999</td>
+<td style="text-align:left">0.058</td>
+<td style="text-align:left">9.600</td>
+<td style="text-align:left">0.150</td>
+</tr>
+<tr>
+<td style="text-align:left">300 items / nodes</td>
+<td style="text-align:left">3.383</td>
+<td style="text-align:left">0.162</td>
+<td style="text-align:left">79.954</td>
+<td style="text-align:left">1.230</td>
+</tr>
+</tbody></table></div>
+<p>In this run, the measured times increase as test inputs grow. Timsort is faster than the pedagogical merge-sort implementation at these small sizes; the knapsack runtime grows most noticeably as both parcel count and capacity increase. Benchmark graphs and capacities differ by size, so this table is an educational runtime comparison, not a controlled proof of asymptotic complexity.</p>
+<h2>6. User interface and how to operate it</h2>
+<p>The dashboard offers:</p>
+<ul>
+<li>a depot selector and vehicle-capacity input;</li>
+<li>an editable sample parcel queue with add and remove controls;</li>
+<li>an SVG road-network view with the chosen route highlighted;</li>
+<li>summary metrics for selected parcels, payload, value and route distance;</li>
+<li>route-leg and selected/deferred parcel tables; and</li>
+<li>a runtime chart and short algorithm explanations.</li>
+</ul>
+<h3>Run the application</h3>
+<ol>
+<li>Open the project folder in VS Code and choose <strong>Terminal → New Terminal</strong>.</li>
+<li>Run <code>python app.py</code>.</li>
+<li>Open <code><a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a></code> in a browser.</li>
+<li>Change the capacity or parcel queue, then choose <strong>Run route planner</strong>.</li>
+<li>Press <strong>Ctrl+C</strong> in the terminal to stop the server.</li>
+</ol>
+<p>No third-party packages are needed to run the application.</p>
+<h3>Run the automated tests</h3>
+<pre><code>python -m unittest discover -s tests -v</code></pre>
+<h2>7. Testing and verification</h2>
+<p>The test suite contains 12 tests in four groups:</p>
+<ul>
+<li><strong>Sorting:</strong> deadline, priority and deterministic ID order.</li>
+<li><strong>Knapsack:</strong> value-optimal selection, priority and deadline tie-breaks, and protection against deadlines overriding higher parcel value.</li>
+<li><strong>Graph and route:</strong> Dijkstra path reconstruction, depot-return tour, measurable 2-opt improvement and disconnected-network errors.</li>
+<li><strong>Validation and benchmarking:</strong> sample request validation, unsupported weight precision and seven-repetition benchmark metadata.</li>
+</ul>
+<p><strong>Verification record:</strong> all 12 unit tests passed; the Python sources compiled successfully with <code>python -m compileall</code>. The browser/API sample run returned the figures recorded in Section 5.</p>
+<h2>8. Limitations and future work</h2>
+<h3>Current limitations</h3>
+<ol>
+<li>The application uses manually supplied sample roads and does not connect to GPS, live maps, traffic feeds or geocoding.</li>
+<li>Deadline handling affects parcel order and equal-value packing tie-breaks, but there is no travel-time estimate or deadline-feasibility check.</li>
+<li>The route heuristic does not guarantee a globally optimal travelling-salesperson tour.</li>
+<li>The prototype plans one vehicle and one closed trip at a time.</li>
+<li>Parcel changes are kept in page state and are not persisted to a database.</li>
+<li>Benchmarks use small synthetic graphs and data; their wall-clock times can vary across hardware and operating-system load.</li>
+</ol>
+<h3>Possible extensions</h3>
+<ul>
+<li>Estimate arrival times using configurable road speeds and flag late deliveries.</li>
+<li>Add CSV import/export for parcel queues and report results.</li>
+<li>Compare nearest neighbor with multiple starting orders or a stronger route-search heuristic.</li>
+<li>Support multiple vehicles with separate capacity and route plans.</li>
+<li>Add persistent storage and a real map-data provider if the application is extended beyond the local coursework demonstration.</li>
+</ul>
+<h2>9. Conclusion</h2>
+<p>Mini Courier Planner integrates sorting, dynamic programming, graph shortest paths, approximation heuristics and runtime analysis into one interactive Python project. Merge sort creates an auditable deadline-ordered list; knapsack DP selects a value-maximizing load; Dijkstra supplies realistic shortest road legs; and 2-opt measurably improves the initial nearest-neighbor tour. A browser dashboard, input validation and automated tests make the algorithm pipeline demonstrable and repeatable.</p>
+<p>The prototype meets the intended educational objective of connecting the four algorithmic components in a working courier-planning simulation, while documenting that its illustrative distances, deadline tie-break and approximate route have clear real-world limitations.</p>
+<h2>References</h2>
+<ol>
+<li>Cormen, T. H., Leiserson, C. E., Rivest, R. L. and Stein, C. <em>Introduction to Algorithms</em>, 4th ed., MIT Press, 2022.</li>
+<li>Kleinberg, J. and Tardos, É. <em>Algorithm Design</em>, Pearson, 2005.</li>
+<li>Python Software Foundation. <em>Python 3 Library Reference</em> — <code>heapq</code>, <code>time</code>, <code>statistics</code>, <code>random</code>, and <code>http.server</code>. <a href="https://docs.python.org/3/library/">https://docs.python.org/3/library/</a></li>
+<li>Project source code, sample dataset and test suite included in the <code>Mini_Courier-Planner</code> submission.</li>
+</ol>
+<hr>
+<p><strong>Submission checklist</strong></p>
+<ul>
+<li>Run the project and capture your own application screenshots if your instructor/platform requires them.</li>
+<li>Verify the submission link or uploaded project folder before the deadline.</li>
+</ul></main></article>
+  </div>
+  <script>
+    const nav=document.getElementById("contents");
+    document.querySelectorAll("#report h2").forEach((heading,index)=>{
+      if(!heading.id) heading.id="section-"+index;
+      const link=document.createElement("a"); link.href="#"+heading.id; link.textContent=heading.textContent;
+      nav.appendChild(link);
+    });
+  </script>
+</body>
+</html>

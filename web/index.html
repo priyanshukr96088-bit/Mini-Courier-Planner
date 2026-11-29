@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f2">
+  <title>ParcelPilot | Courier planning lab</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17241f;
+      --muted: #758079;
+      --line: #e4e9e3;
+      --paper: #fff;
+      --canvas: #f5f6f2;
+      --green: #245c46;
+      --lime: #d3f36b;
+      --blue: #4774e8;
+      --orange: #e98b4a;
+      --red: #c76152;
+      --shadow: 0 16px 40px rgba(28, 48, 36, .055);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .shell { max-width: 1440px; margin: auto; padding: 28px 34px 60px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 30px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 750; letter-spacing: -.5px; }
+    .brand-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 12px; background: var(--green); color: var(--lime); font-size: 19px; }
+    .top-right { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 12px; }
+    .status { display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 30px; background: var(--paper); color: var(--ink); font-weight: 650; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #54ae79; }
+    .hero { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin: 0 0 24px; }
+    .eyebrow { color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
+    h1 { margin: 6px 0 7px; font-size: clamp(27px, 3vw, 36px); letter-spacing: -1.6px; line-height: 1.12; }
+    .hero p { margin: 0; color: var(--muted); font-size: 14px; }
+    .hero-actions { display: flex; flex-shrink: 0; gap: 9px; }
+    .button { border: 1px solid var(--line); border-radius: 10px; padding: 10px 15px; background: var(--paper); color: var(--ink); font-weight: 650; transition: .15s ease; }
+    .button:hover { border-color: #b6c3b9; transform: translateY(-1px); }
+    .button.primary { border-color: var(--green); background: var(--green); color: white; }
+    .button.primary:hover { background: #1b4c39; }
+    .button:disabled { cursor: wait; opacity: .7; transform: none; }
+    .layout { display: grid; grid-template-columns: minmax(310px, 370px) minmax(0, 1fr); align-items: start; gap: 20px; }
+    .column { display: grid; gap: 18px; min-width: 0; }
+    .card { overflow: hidden; border: 1px solid var(--line); border-radius: 15px; background: var(--paper); box-shadow: var(--shadow); }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 17px 19px; border-bottom: 1px solid var(--line); }
+    .card-title { margin: 0; font-size: 14px; font-weight: 750; letter-spacing: -.15px; }
+    .card-sub { margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .card-body { padding: 18px 19px; }
+    .step { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 8px; background: #edf3ee; color: var(--green); font-size: 11px; font-weight: 800; }
+    .head-title { display: flex; align-items: center; gap: 10px; }
+    .compact-button { border: 0; padding: 5px 8px; border-radius: 7px; background: #f0f3ef; color: var(--green); font-size: 11px; font-weight: 750; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .field { display: grid; gap: 5px; margin-bottom: 13px; }
+    label { color: #536159; font-size: 11px; font-weight: 700; }
+    input, select { width: 100%; min-width: 0; height: 37px; border: 1px solid var(--line); border-radius: 8px; outline: 0; padding: 0 10px; background: white; color: var(--ink); }
+    input:focus, select:focus { border-color: #6a9c7c; box-shadow: 0 0 0 3px rgba(74, 129, 94, .12); }
+    .unit-input { position: relative; }
+    .unit-input input { padding-right: 38px; }
+    .unit { position: absolute; top: 9px; right: 10px; color: var(--muted); font-size: 11px; }
+    .capacity-note { margin: -4px 0 14px; color: var(--muted); font-size: 10px; }
+    .parcel-list { display: grid; gap: 8px; max-height: 400px; overflow: auto; padding-right: 2px; }
+    .parcel-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 26px; align-items: center; gap: 8px; padding: 10px; border: 1px solid #edf0ec; border-radius: 10px; }
+    .parcel-name { overflow: hidden; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .parcel-meta { margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .priority-tag { padding: 4px 6px; border-radius: 6px; background: #f1f3ee; color: #526055; font-size: 9px; font-weight: 750; white-space: nowrap; }
+    .priority-tag.high { background: #fff1e9; color: #b65f35; }
+    .remove-button { border: 0; background: transparent; color: #a1aaa3; font-size: 17px; }
+    .remove-button:hover { color: var(--red); }
+    .add-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 9px; margin-top: 14px; padding-top: 13px; border-top: 1px dashed var(--line); }
+    .add-form .field { margin-bottom: 9px; }
+    .add-form .wide { grid-column: 1 / -1; }
+    .add-form .button { grid-column: 1 / -1; width: 100%; padding: 8px; font-size: 11px; }
+    .small-note { margin: 9px 0 0; color: var(--muted); font-size: 10px; }
+    .run-wrap { display: grid; gap: 9px; }
+    .run-wrap .button { width: 100%; }
+    .message { display: none; padding: 10px 12px; border-radius: 9px; background: #fff0ed; color: #9c3d32; font-size: 12px; }
+    .message.show { display: block; }
+    .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .metric { padding: 16px; }
+    .metric-label { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .45px; text-transform: uppercase; }
+    .metric-value { margin-top: 7px; font-size: 24px; font-weight: 770; letter-spacing: -1px; }
+    .metric-foot { margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .metric.green .metric-value { color: var(--green); }
+    .map-wrap { padding: 8px 12px 12px; }
+    #network { display: block; width: 100%; height: auto; min-height: 230px; }
+    .road { stroke: #e2e8e1; stroke-width: 2; }
+    .road.active { stroke: var(--green); stroke-width: 4; }
+    .road-label { fill: #87918a; font-size: 10px; text-anchor: middle; }
+    .node { fill: #fff; stroke: #c9d4ca; stroke-width: 2; }
+    .node.depot { fill: var(--green); stroke: var(--green); }
+    .node.delivering { fill: var(--lime); stroke: var(--green); stroke-width: 2.5; }
+    .node-label { fill: #47554c; font-size: 11px; font-weight: 650; text-anchor: middle; }
+    .node-label.depot-label { fill: white; }
+    .map-legend { display: flex; flex-wrap: wrap; gap: 15px; padding: 0 16px 14px; color: var(--muted); font-size: 10px; }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 9px; height: 9px; border: 1px solid var(--green); border-radius: 50%; background: var(--lime); }
+    .legend-line { width: 16px; height: 3px; background: var(--green); }
+    .route-list { display: grid; gap: 0; padding: 4px 18px 17px; }
+    .route-leg { display: grid; grid-template-columns: 25px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 57px; border-bottom: 1px solid #f0f2ef; }
+    .route-leg:last-child { border-bottom: 0; }
+    .leg-number { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: #edf3ee; color: var(--green); font-size: 10px; font-weight: 800; }
+    .leg-title { font-size: 12px; font-weight: 700; }
+    .leg-path { color: var(--muted); font-size: 10px; }
+    .leg-distance { font-size: 11px; font-weight: 750; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 10px 14px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 9px; font-weight: 750; letter-spacing: .5px; text-transform: uppercase; }
+    td { padding: 11px 14px; border-bottom: 1px solid #f0f2ef; font-size: 11px; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    .parcel-id { color: var(--muted); font-size: 10px; }
+    .status-pill { padding: 4px 7px; border-radius: 15px; background: #eaf5ee; color: #37714d; font-size: 9px; font-weight: 750; }
+    .status-pill.skipped { background: #f0f1ee; color: #788078; }
+    .chart { display: grid; gap: 13px; }
+    .chart-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 11px; }
+    .chart-size { color: var(--muted); font-size: 10px; font-weight: 750; }
+    .bars { display: grid; gap: 5px; }
+    .bar-line { display: grid; grid-template-columns: 80px minmax(12px, 1fr) 48px; align-items: center; gap: 7px; font-size: 9px; }
+    .bar-name { color: var(--muted); }
+    .bar-track { height: 7px; overflow: hidden; border-radius: 10px; background: #eff2ee; }
+    .bar-fill { height: 100%; min-width: 2px; border-radius: 10px; background: var(--green); }
+    .bar-fill.blue { background: var(--blue); }
+    .bar-fill.orange { background: var(--orange); }
+    .bar-fill.lime { background: #99c43d; }
+    .bar-value { color: #58645c; text-align: right; font-variant-numeric: tabular-nums; }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 13px; margin-top: 15px; color: var(--muted); font-size: 10px; }
+    .chart-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 8px; height: 8px; border-radius: 3px; background: var(--green); }
+    .empty { display: grid; min-height: 220px; place-items: center; padding: 25px; color: var(--muted); text-align: center; }
+    .empty-icon { margin-bottom: 10px; font-size: 28px; }
+    .algo-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .algo-item { padding: 12px; border: 1px solid #edf0ec; border-radius: 10px; }
+    .algo-name { color: var(--green); font-size: 11px; font-weight: 800; }
+    .algo-text { margin-top: 4px; color: var(--muted); font-size: 10px; }
+    footer { display: flex; justify-content: space-between; gap: 15px; margin-top: 24px; color: #87918a; font-size: 10px; }
+    .hidden { display: none !important; }
+    @media (max-width: 980px) {
+      .shell { padding: 22px 18px 45px; }
+      .layout { grid-template-columns: minmax(275px, 330px) minmax(0, 1fr); gap: 14px; }
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+      .metric-value { font-size: 21px; }
+    }
+    @media (max-width: 700px) {
+      .shell { padding: 16px 12px 36px; }
+      .topbar { margin-bottom: 20px; }
+      .top-right .last-run { display: none; }
+      .hero { align-items: start; flex-direction: column; margin-bottom: 18px; }
+      .hero-actions { width: 100%; }
+      .hero-actions button { flex: 1; }
+      .layout { grid-template-columns: 1fr; }
+      .column { gap: 13px; }
+      .summary-grid { gap: 9px; }
+      .metric { padding: 13px; }
+      .metric-value { font-size: 20px; }
+      .algo-list { grid-template-columns: 1fr; }
+      footer { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-icon">↗</div><span>parcelpilot</span></div>
+      <div class="top-right"><span class="last-run">ALGORITHM LAB · COURIER OPS</span><span class="status"><i class="dot"></i> System ready</span></div>
+    </header>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Dispatch workspace</div>
+        <h1>Plan a smarter delivery run.</h1>
+        <p>Prioritize parcels, pack the best load and map the shortest practical route.</p>
+      </div>
+      <div class="hero-actions">
+        <button id="resetButton" class="button" type="button">↺ &nbsp;Reset sample</button>
+        <button id="planButton" class="button primary" type="button">Run route planner &nbsp;→</button>
+      </div>
+    </section>
+    <div class="layout">
+      <aside class="column">
+        <section class="card">
+          <div class="card-head"><div class="head-title"><span class="step">01</span><div><h2 class="card-title">Trip setup</h2><div class="card-sub">Set your depot and vehicle limit</div></div></div></div>
+          <div class="card-body">
+            <div class="field"><label for="startSelect">STARTING DEPOT</label><select id="startSelect"></select></div>
+            <div class="field"><label for="capacityInput">VEHICLE CAPACITY</label><div class="unit-input"><input id="capacityInput" type="number" min="0.1" max="500" step="0.1"><span class="unit">kg</span></div></div>
+            <p class="capacity-note">Packing uses 0/1 knapsack with 0.1 kg precision.</p>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-head">
+            <div class="head-title"><span class="step">02</span><div><h2 class="card-title">Incoming parcels</h2><div class="card-sub"><span id="parcelCount">0</span> parcels in today's queue</div></div></div>
+            <button id="clearParcels" class="compact-button" type="button">Clear all</button>
+          </div>
+          <div class="card-body">
+            <div id="parcelList" class="parcel-list"></div>
+            <form id="addParcelForm" class="add-form">
+              <div class="field wide"><label for="parcelName">PARCEL NAME</label><input id="parcelName" required maxlength="100" placeholder="e.g. Express documents"></div>
+              <div class="field"><label for="parcelDestination">DESTINATION</label><select id="parcelDestination"></select></div>
+              <div class="field"><label for="parcelDeadline">DEADLINE</label><input id="parcelDeadline" type="time" required value="11:00"></div>
+              <div class="field"><label for="parcelWeight">WEIGHT (KG)</label><input id="parcelWeight" type="number" required min="0.1" max="500" step="0.1" placeholder="2.5"></div>
+              <div class="field"><label for="parcelValue">VALUE (POINTS)</label><input id="parcelValue" type="number" required min="0" max="1000000" step="1" placeholder="80"></div>
+              <div class="field wide"><label for="parcelPriority">PRIORITY</label><select id="parcelPriority"><option value="5">Critical · 5</option><option value="4">High · 4</option><option value="3" selected>Normal · 3</option><option value="2">Low · 2</option><option value="1">Flexible · 1</option></select></div>
+              <button class="button" type="submit">＋ &nbsp;Add parcel to queue</button>
+            </form>
+            <p class="small-note">Priority 5 is most urgent. Value points guide packing selection.</p>
+          </div>
+        </section>
+        <section class="run-wrap">
+          <div id="errorMessage" class="message" role="alert"></div>
+          <button id="sidePlanButton" class="button primary" type="button">Calculate optimal delivery plan &nbsp;→</button>
+        </section>
+      </aside>
+      <section class="column">
+        <div class="summary-grid">
+          <article class="card metric green"><div class="metric-label">Packages selected</div><div id="metricSelected" class="metric-value">—</div><div id="metricSelectedFoot" class="metric-foot">Run planner to calculate</div></article>
+          <article class="card metric"><div class="metric-label">Load weight</div><div id="metricWeight" class="metric-value">—</div><div id="metricWeightFoot" class="metric-foot">Vehicle capacity not used yet</div></article>
+          <article class="card metric"><div class="metric-label">Total parcel value</div><div id="metricValue" class="metric-value">—</div><div id="metricValueFoot" class="metric-foot">Maximized by dynamic programming</div></article>
+          <article class="card metric"><div class="metric-label">Route distance</div><div id="metricDistance" class="metric-value">—</div><div id="metricDistanceFoot" class="metric-foot">Shortest road legs · round trip</div></article>
+        </div>
+        <section class="card">
+          <div class="card-head"><div class="head-title"><span class="step">03</span><div><h2 class="card-title">Delivery network</h2><div class="card-sub" id="networkSubtitle">Sample road network · bidirectional distances</div></div></div><span class="priority-tag">LIVE ROUTE</span></div>
+          <div id="networkWrap" class="map-wrap"><svg id="network" viewBox="0 0 800 340" role="img" aria-label="Road network and selected route"></svg></div>
+          <div class="map-legend"><span class="legend-item"><i class="legend-dot"></i> Delivery stop</span><span class="legend-item"><i class="legend-line"></i> Planned shortest path</span><span class="legend-item">Line labels show road distance</span></div>
+        </section>
+        <section class="card">
+          <div class="card-head"><div><h2 class="card-title">Recommended route</h2><div class="card-sub" id="routeSubtitle">A round-trip delivery order will appear here</div></div></div>
+          <div id="routeContent" class="empty"><div><div class="empty-icon">⌖</div><strong>Your route is one click away.</strong><div>Run the planner to see the recommended delivery order.</div></div></div>
+        </section>
+        <section class="card">
+          <div class="card-head"><div><h2 class="card-title">Package selection</h2><div class="card-sub">Maximize value; equal-value loads favor earlier deadlines, then higher priority</div></div></div>
+          <div id="selectionContent" class="empty"><div><div class="empty-icon">▤</div><strong>No packing plan yet.</strong><div>Selected and deferred parcels will be listed here.</div></div></div>
+        </section>
+        <section class="card">
+          <div class="card-head"><div><h2 class="card-title">Algorithm runtime lab</h2><div class="card-sub">Median of 7 measured runs after warm-up · milliseconds</div></div><span class="priority-tag">BENCHMARK</span></div>
+          <div id="benchmarkContent" class="card-body"><div class="empty" style="min-height:110px">Run the planner to compare algorithm runtime.</div></div>
+        </section>
+        <section class="card">
+          <div class="card-head"><div><h2 class="card-title">How the planner thinks</h2><div class="card-sub">Algorithm choices and the job each one solves</div></div></div>
+          <div class="card-body"><div class="algo-list">
+            <div class="algo-item"><div class="algo-name">01 · Merge sort</div><div class="algo-text">Deadline ascending, then urgency descending. O(n log n).</div></div>
+            <div class="algo-item"><div class="algo-name">02 · 0/1 knapsack</div><div class="algo-text">Dynamic programming maximizes parcel value within payload capacity.</div></div>
+            <div class="algo-item"><div class="algo-name">03 · Dijkstra + 2-opt</div><div class="algo-text">Shortest road paths build a delivery tour; repeated 2-opt swaps shorten its round trip.</div></div>
+          </div></div>
+        </section>
+      </section>
+    </div>
+    <footer><span>ParcelPilot · Mini Courier Planner · Algorithms coursework</span><span id="timingFooter">Runs locally on your machine · No external services</span></footer>
+  </main>
+  <script>
+    const state = { data: null, result: null };
+    const $ = (id) => document.getElementById(id);
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+
+    async function request(url, options = {}) {
+      const response = await fetch(url, options);
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || "The request could not be completed.");
+      return body;
+    }
+
+    function renderParcelList() {
+      $("parcelCount").textContent = state.data.parcels.length;
+      $("parcelList").innerHTML = state.data.parcels.length ? state.data.parcels.map((parcel, index) => `
+        <div class="parcel-row">
+          <div><div class="parcel-name" title="${escapeHtml(parcel.name)}">${escapeHtml(parcel.name)}</div>
+            <div class="parcel-meta">${escapeHtml(parcel.destination)} · ${Number(parcel.weight).toFixed(1)} kg · by ${escapeHtml(parcel.deadline)} · ${Number(parcel.value)} pts</div></div>
+          <span class="priority-tag ${parcel.priority >= 4 ? "high" : ""}">P${parcel.priority}</span>
+          <button class="remove-button" type="button" aria-label="Remove ${escapeHtml(parcel.name)}" data-remove="${index}">×</button>
+        </div>`).join("") : '<div class="small-note">No parcels queued. Add one below to get started.</div>';
+      $("parcelList").querySelectorAll("[data-remove]").forEach((button) => button.addEventListener("click", () => {
+        state.data.parcels.splice(Number(button.dataset.remove), 1);
+        renderParcelList();
+      }));
+    }
+
+    function renderControls() {
+      $("capacityInput").value = state.data.capacity;
+      $("startSelect").innerHTML = state.data.locations.map((location) => `<option value="${escapeHtml(location)}">${escapeHtml(location)}</option>`).join("");
+      $("startSelect").value = state.data.start;
+      $("parcelDestination").innerHTML = state.data.locations.map((location) => `<option value="${escapeHtml(location)}">${escapeHtml(location)}</option>`).join("");
+      $("networkSubtitle").textContent = `${state.data.locations.length} locations · ${state.data.roads.length} two-way roads`;
+      renderParcelList();
+      drawNetwork();
+    }
+
+    function addParcel(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      if (!form.reportValidity()) return;
+      const weight = Number($("parcelWeight").value);
+      const value = Number($("parcelValue").value);
+      if (Math.round(weight * 10) !== weight * 10) {
+        showError("Parcel weight can have at most one decimal place.");
+        return;
+      }
+      state.data.parcels.push({
+        id: `P-${Date.now().toString().slice(-8)}`,
+        name: $("parcelName").value.trim(),
+        destination: $("parcelDestination").value,
+        weight,
+        value,
+        deadline: $("parcelDeadline").value,
+        priority: Number($("parcelPriority").value)
+      });
+      form.reset();
+      $("parcelDeadline").value = "11:00";
+      $("parcelPriority").value = "3";
+      renderParcelList();
+      showError("");
+    }
+
+    function showError(text) {
+      $("errorMessage").textContent = text;
+      $("errorMessage").classList.toggle("show", Boolean(text));
+    }
+
+    function drawNetwork() {
+      const { locations, roads, start } = state.data;
+      const center = { x: 400, y: 170 };
+      const radiusX = Math.min(290, 90 + locations.length * 22);
+      const radiusY = Math.min(118, 45 + locations.length * 8);
+      const positions = new Map([[start, center]]);
+      const others = locations.filter((location) => location !== start);
+      others.forEach((location, index) => {
+        const angle = -Math.PI / 2 + 2 * Math.PI * index / Math.max(others.length, 1);
+        positions.set(location, { x: center.x + Math.cos(angle) * radiusX, y: center.y + Math.sin(angle) * radiusY });
+      });
+      const activeEdges = new Set();
+      state.result?.route.legs.forEach((leg) => leg.path.slice(1).forEach((node, index) => {
+        const previous = leg.path[index];
+        activeEdges.add([previous, node].sort().join("|"));
+      }));
+      const deliveries = new Set(state.result?.packing.selected.map((parcel) => parcel.destination) || []);
+      const lines = roads.map((road) => {
+        const from = positions.get(road.from), to = positions.get(road.to);
+        const midX = (from.x + to.x) / 2, midY = (from.y + to.y) / 2;
+        const isActive = activeEdges.has([road.from, road.to].sort().join("|"));
+        return `<g><line class="road ${isActive ? "active" : ""}" x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}"></line>
+          <text class="road-label" x="${midX}" y="${midY - 5}">${Number(road.distance)}</text></g>`;
+      }).join("");
+      const nodes = locations.map((location) => {
+        const point = positions.get(location);
+        const isDepot = location === start;
+        const isDelivery = deliveries.has(location);
+        const label = location.length > 15 ? `${location.slice(0, 13)}…` : location;
+        return `<g><circle class="node ${isDepot ? "depot" : isDelivery ? "delivering" : ""}" cx="${point.x}" cy="${point.y}" r="8"></circle>
+          <text class="node-label ${isDepot ? "depot-label" : ""}" x="${point.x}" y="${point.y + (point.y < 45 ? 23 : point.y > 295 ? -15 : 24)}">${escapeHtml(label)}</text></g>`;
+      }).join("");
+      $("network").innerHTML = `<text x="400" y="26" text-anchor="middle" fill="#758079" font-size="10">ROAD NETWORK · DISTANCES IN KM</text>${lines}${nodes}`;
+    }
+
+    function renderPlan(result) {
+      state.result = result;
+      const { packing, route, timings_ms: timings, benchmarks, algorithm_notes: notes } = result;
+      $("metricSelected").textContent = `${packing.selected.length} / ${state.data.parcels.length}`;
+      $("metricSelectedFoot").textContent = `${packing.rejected.length} deferred · ${route.destinations_visited} delivery stops`;
+      $("metricWeight").textContent = `${packing.total_weight.toFixed(1)} kg`;
+      $("metricWeightFoot").textContent = `${packing.remaining_capacity.toFixed(1)} kg capacity remaining`;
+      $("metricValue").textContent = `${packing.total_value.toLocaleString()} pts`;
+      $("metricValueFoot").textContent = `Priority tie-break total: ${packing.total_priority}`;
+      $("metricDistance").textContent = `${route.total_distance.toLocaleString()} km`;
+      $("metricDistanceFoot").textContent = `Closed round trip · 2-opt · ${route.legs.length} road legs`;
+      const routeSavings = route.distance_saved > 0
+        ? ` · 2-opt saved ${route.distance_saved} km`
+        : " · 2-opt found no shorter tour";
+      $("routeSubtitle").textContent = `${route.visit_order.join("  →  ")} · ${route.total_distance} km total${routeSavings}`;
+      $("routeContent").className = "route-list";
+      $("routeContent").innerHTML = route.legs.length ? route.legs.map((leg, index) => `
+        <div class="route-leg"><span class="leg-number">${index + 1}</span>
+          <div><div class="leg-title">${escapeHtml(leg.from)} → ${escapeHtml(leg.to)}</div><div class="leg-path">Road path: ${leg.path.map(escapeHtml).join(" → ")}</div></div>
+          <span class="leg-distance">${leg.distance} km</span></div>`).join("") : '<div class="small-note">No delivery stops selected; the vehicle stays at the depot.</div>';
+
+      const selectedIds = new Set(packing.selected.map((parcel) => parcel.id));
+      const rows = result.prioritized.map((parcel) => {
+        const selected = selectedIds.has(parcel.id);
+        return `<tr><td><strong>${escapeHtml(parcel.name)}</strong><div class="parcel-id">${escapeHtml(parcel.id)}</div></td>
+          <td>${escapeHtml(parcel.destination)}</td><td>${Number(parcel.weight).toFixed(1)} kg</td><td>${escapeHtml(parcel.deadline)}</td>
+          <td>${Number(parcel.value)} pts</td><td><span class="status-pill ${selected ? "" : "skipped"}">${selected ? "On vehicle" : "Deferred"}</span></td></tr>`;
+      }).join("");
+      $("selectionContent").className = "table-wrap";
+      $("selectionContent").innerHTML = `<table><thead><tr><th>Parcel</th><th>Destination</th><th>Weight</th><th>Deadline</th><th>Value</th><th>Decision</th></tr></thead><tbody>${rows || '<tr><td colspan="6">No parcels available.</td></tr>'}</tbody></table>
+        <div class="small-note" style="padding:0 14px 13px">Knapsack objective: ${escapeHtml(packing.objective)}</div>`;
+      renderBenchmarks(benchmarks);
+      $("timingFooter").textContent = `Sort ${timings.sorting_ms.toFixed(4)} ms · Pack ${timings.knapsack_ms.toFixed(4)} ms · Route ${timings.route_planning_ms.toFixed(4)} ms`;
+      $("networkSubtitle").textContent = `${state.data.locations.length} locations · highlighted shortest road paths · ${route.destinations_visited} stops`;
+      drawNetwork();
+      window.algorithmNotes = notes;
+    }
+
+    function renderBenchmarks(rows) {
+      const definitions = [
+        ["merge_sort_ms", "Merge sort", ""],
+        ["timsort_ms", "Python Timsort", "blue"],
+        ["knapsack_ms", "0/1 knapsack", "orange"],
+        ["dijkstra_ms", "Dijkstra", "lime"]
+      ];
+      const max = Math.max(0.01, ...rows.flatMap((row) => definitions.map(([key]) => row[key])));
+      $("benchmarkContent").innerHTML = `<div class="chart">${rows.map((row) => `
+        <div class="chart-row"><div class="chart-size">${row.size} items<br>${row.size} nodes</div><div class="bars">
+          ${definitions.map(([key, name, color]) => `<div class="bar-line"><span class="bar-name">${name}</span><div class="bar-track"><div class="bar-fill ${color}" style="width:${Math.max(1, row[key] / max * 100)}%"></div></div>          <span class="bar-value">${row[key].toFixed(3)} ms</span></div>`).join("")}
+        </div></div>`).join("")}</div><div class="chart-legend"><span><i class="swatch"></i> Merge sort</span><span><i class="swatch" style="background:#4774e8"></i> Timsort</span><span><i class="swatch" style="background:#e98b4a"></i> Knapsack DP</span><span><i class="swatch" style="background:#99c43d"></i> Dijkstra shortest path</span></div>`;
+    }
+
+    async function runPlanner() {
+      const buttons = [$("planButton"), $("sidePlanButton")];
+      try {
+        showError("");
+        const capacity = Number($("capacityInput").value);
+        if (!Number.isFinite(capacity) || capacity < 0.1 || capacity > 500 || Math.round(capacity * 10) !== capacity * 10) {
+          throw new Error("Vehicle capacity must be between 0.1 and 500 kg, in 0.1 kg increments.");
+        }
+        if (!state.data.parcels.length) throw new Error("Add at least one parcel before running the planner.");
+        state.data.capacity = capacity;
+        state.data.start = $("startSelect").value;
+        buttons.forEach((button) => { button.disabled = true; button.textContent = "Calculating optimal plan…"; });
+        const result = await request("/api/plan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state.data)
+        });
+        renderPlan(result);
+      } catch (error) {
+        showError(error.message);
+      } finally {
+        buttons[0].innerHTML = "Run route planner &nbsp;→";
+        buttons[1].innerHTML = "Calculate optimal delivery plan &nbsp;→";
+        buttons.forEach((button) => { button.disabled = false; });
+      }
+    }
+
+    async function loadSample() {
+      try {
+        state.data = await request("/api/sample");
+        state.result = null;
+        renderControls();
+        $("metricSelected").textContent = "—";
+        $("metricSelectedFoot").textContent = "Run planner to calculate";
+        $("metricWeight").textContent = "—";
+        $("metricWeightFoot").textContent = "Vehicle capacity not used yet";
+        $("metricValue").textContent = "—";
+        $("metricValueFoot").textContent = "Maximized by dynamic programming";
+        $("metricDistance").textContent = "—";
+        $("metricDistanceFoot").textContent = "Shortest road legs · round trip";
+        $("routeSubtitle").textContent = "A round-trip delivery order will appear here";
+        $("routeContent").className = "empty";
+        $("routeContent").innerHTML = '<div><div class="empty-icon">⌖</div><strong>Your route is one click away.</strong><div>Run the planner to see the recommended delivery order.</div></div>';
+        $("selectionContent").className = "empty";
+        $("selectionContent").innerHTML = '<div><div class="empty-icon">▤</div><strong>No packing plan yet.</strong><div>Selected and deferred parcels will be listed here.</div></div>';
+        $("benchmarkContent").innerHTML = '<div class="empty" style="min-height:110px">Run the planner to compare algorithm runtime.</div>';
+        $("timingFooter").textContent = "Runs locally on your machine · No external services";
+        showError("");
+      } catch (error) {
+        showError(error.message);
+      }
+    }
+
+    $("addParcelForm").addEventListener("submit", addParcel);
+    $("planButton").addEventListener("click", runPlanner);
+    $("sidePlanButton").addEventListener("click", runPlanner);
+    $("resetButton").addEventListener("click", loadSample);
+    $("clearParcels").addEventListener("click", () => { state.data.parcels = []; renderParcelList(); });
+    $("startSelect").addEventListener("change", (event) => {
+      state.data.start = event.target.value;
+      drawNetwork();
+    });
+    loadSample();
+  </script>
+</body>
+</html>
